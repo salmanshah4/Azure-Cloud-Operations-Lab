@@ -17,6 +17,7 @@ variable "vm_size" {
   type    = string
   default = "Standard_D2s_v6"
 }
+
 variable "alert_email" {
   type        = string
   description = "Where alert emails go"
@@ -24,5 +25,5 @@ variable "alert_email" {
 
 variable "disk_free_threshold" {
   type    = number
-  default = 15
+  default = 81
 }
