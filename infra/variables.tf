@@ -26,3 +26,7 @@ variable "disk_free_threshold" {
   type    = number
   default = 15
 }
+variable "disk_free_threshold" {
+  type    = number
+  default = 81
+}
