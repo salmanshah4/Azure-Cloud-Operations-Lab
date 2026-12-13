@@ -14,6 +14,7 @@ env:
   ARM_USE_OIDC: true
   TF_VAR_admin_password: ${{ secrets.TF_VAR_ADMIN_PASSWORD }}
   TF_VAR_my_ip: ${{ secrets.TF_VAR_MY_IP }}
+  TF_VAR_alert_email: ${{ secrets.TF_VAR_ALERT_EMAIL }}
 jobs:
   apply:
     runs-on: ubuntu-latest

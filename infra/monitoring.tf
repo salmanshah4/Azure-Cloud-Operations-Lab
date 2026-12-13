@@ -110,3 +110,55 @@ resource "azurerm_monitor_data_collection_rule_association" "lnx" {
   data_collection_rule_id = azurerm_monitor_data_collection_rule.linux.id
   depends_on              = [azurerm_virtual_machine_extension.ama_lnx]
 }
+# ---------- INC-2047: low disk alert ----------
+resource "azurerm_monitor_action_group" "ops" {
+  name                = "ag-day2ops"
+  resource_group_name = local.rg
+  short_name          = "day2ops"
+  tags                = local.tags
+
+  email_receiver {
+    name                    = "oncall"
+    email_address           = var.alert_email
+    use_common_alert_schema = true
+  }
+
+  webhook_receiver {
+    name                    = "clear-temp-runbook"
+    service_uri             = azurerm_automation_webhook.cleanup.uri
+    use_common_alert_schema = true
+  }
+}
+
+resource "azurerm_monitor_scheduled_query_rules_alert_v2" "low_disk" {
+  name                    = "alert-low-disk-app01"
+  resource_group_name     = local.rg
+  location                = local.location
+  scopes                  = [azurerm_windows_virtual_machine.app01.id]
+  evaluation_frequency    = "PT5M"
+  window_duration         = "PT15M"
+  severity                = 2
+  auto_mitigation_enabled = true
+  tags                    = local.tags
+
+  criteria {
+    query                   = <<-KQL
+      Perf
+      | where ObjectName == "LogicalDisk" and CounterName == "% Free Space" and InstanceName == "C:"
+      | summarize FreePct = avg(CounterValue) by bin(TimeGenerated, 5m)
+    KQL
+    time_aggregation_method = "Average"
+    metric_measure_column   = "FreePct"
+    operator                = "LessThan"
+    threshold               = var.disk_free_threshold
+
+    failing_periods {
+      minimum_failing_periods_to_trigger_alert = 1
+      number_of_evaluation_periods             = 1
+    }
+  }
+
+  action {
+    action_groups = [azurerm_monitor_action_group.ops.id]
+  }
+}
