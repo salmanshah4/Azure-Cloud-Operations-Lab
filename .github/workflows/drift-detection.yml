@@ -1,0 +1,45 @@
+name: drift-detection
+on:
+  schedule:
+    - cron: "0 11 * * *"
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+  issues: write
+env:
+  ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  ARM_USE_OIDC: true
+  TF_VAR_admin_password: ${{ secrets.TF_VAR_ADMIN_PASSWORD }}
+  TF_VAR_my_ip: ${{ secrets.TF_VAR_MY_IP }}
+  TF_VAR_alert_email: ${{ secrets.TF_VAR_ALERT_EMAIL }}
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init -input=false
+      - id: plan
+        run: terraform plan -detailed-exitcode -no-color -input=false
+        continue-on-error: true
+      - if: steps.plan.outputs.exitcode == '2'
+        uses: actions/github-script@v7
+        env:
+          PLAN: ${{ steps.plan.outputs.stdout }}
+        with:
+          script: |
+            const plan = process.env.PLAN || '';
+            await github.rest.issues.create({
+              ...context.repo,
+              title: `Drift detected ${new Date().toISOString().slice(0,10)}`,
+              labels: ['drift'],
+              body: '```\n' + plan.slice(-60000) + '\n```'
+            });
+      - if: steps.plan.outputs.exitcode == '1'
+        run: exit 1
