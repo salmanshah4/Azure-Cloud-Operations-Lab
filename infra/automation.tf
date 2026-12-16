@@ -20,6 +20,12 @@ resource "azurerm_automation_runbook" "cleanup" {
   log_verbose             = false
   content                 = file("${path.module}/../runbooks/Clear-TempFiles.ps1")
   tags                    = local.tags
+
+  # Azure reports PowerShell 7.2 runbooks back as "PowerShell", which
+  # Terraform reads as drift and forces a replacement on every plan.
+  lifecycle {
+    ignore_changes = [runbook_type]
+  }
 }
 
 resource "azurerm_automation_webhook" "cleanup" {
