@@ -1,4 +1,4 @@
-# Day-2 Cloud Operations on Azure: Terraform, GitHub Actions and a Week of Tickets
+# Azure Cloud Operations: Terraform CI/CD, Patching, Monitoring and Governance
 
 ---
 
@@ -439,6 +439,6 @@ Verification:
 ---
 
 **Author:** Syed Shah · [github.com/salmanshah4](https://github.com/salmanshah4)
-**Lab:** Day-2 Cloud Operations on Azure
+**Lab:** Azure Cloud Operations: Terraform CI/CD, Patching, Monitoring and Governance
 **Difficulty:** Intermediate
 **Time to Complete:** about 3 sessions of 2–3 hours
