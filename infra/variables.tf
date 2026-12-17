@@ -27,3 +27,8 @@ variable "disk_free_threshold" {
   type    = number
   default = 15
 }
+variable "app_team_group_object_id" {
+  type        = string
+  description = "Object ID of the Entra group grp-app-team-operators"
+  default     = "2d8a6cf8-f4a5-4395-85f9-72a3df14e2cc"
+}
