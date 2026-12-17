@@ -1,0 +1,13 @@
+{
+  "Name": "VM Operator - Day2Ops",
+  "Description": "View, start and restart VMs. No delete, no network or disk changes.",
+  "Actions": [
+    "Microsoft.Compute/virtualMachines/read",
+    "Microsoft.Compute/virtualMachines/instanceView/read",
+    "Microsoft.Compute/virtualMachines/start/action",
+    "Microsoft.Compute/virtualMachines/restart/action",
+    "Microsoft.Resources/subscriptions/resourceGroups/read"
+  ],
+  "NotActions": [],
+  "AssignableScopes": ["/subscriptions/9241ef22-f632-47e3-9831-40e5f25d1763/resourceGroups/rg-lab-day2ops-syed"]
+}
